@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bilim">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="color-scheme" content="dark light">
+<title>Bilim Class</title>
+<style>
+:root{
+  --bg:#0f0f0f; --card:#1c1c1e; --card2:#151517; --card3:#18181a;
+  --text:#fff; --text2:#8e8e93; --text3:#aaa; --dim:#555;
+  --green:#34c759; --green1:#34c759; --green2:#2ecc71;
+  --nav:#333; --border:#2c2c2e; --seg:#1c1c1e;
+  --g10:#3a6b5a; --g8:#6f7f42; --g7:#8c8a38; --g6:#9d9124; --g4:#8a4444;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+[data-theme="light"]{
+  --bg:#f2f2f7; --card:#fff; --card2:#fff; --card3:#f8f8fa;
+  --text:#000; --text2:#8e8e93; --text3:#636366; --dim:#c7c7cc;
+  --nav:#e5e5ea; --border:#e5e5ea; --seg:#e5e5ea;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html{color-scheme:dark}
+[data-theme="light"]{color-scheme:light}
+html,body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,sans-serif;
+  overflow-x:clip;overscroll-behavior-y:none;scroll-behavior:smooth;
+  -webkit-font-smoothing:antialiased;
+}
+input,button,textarea,select{
+  font-family:inherit;font-size:inherit;color:inherit;
+  -webkit-appearance:none;appearance:none;
+  background:transparent;border:none;outline:none;box-shadow:none;border-radius:0;
+}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-text-fill-color:var(--text)}
+
+#app{min-height:100vh;padding-bottom:calc(120px + var(--safe-b));display:flex;flex-direction:column}
+
+.header{display:flex;align-items:center;padding:14px 16px;background:var(--bg);position:sticky;top:0;z-index:50}
+.avatar{width:42px;height:42px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin-right:12px;color:#000;flex-shrink:0}
+.name-block{flex:1;min-width:0}
+.s-name{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-class{font-size:13px;color:var(--text2);margin-top:1px}
+.h-avatars{display:flex;margin-left:auto}
+.h-avatars div{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);margin-left:-10px}
+.h-avatars div:nth-child(1){background:#2c3e50;z-index:3}
+.h-avatars div:nth-child(2){background:#27ae60;z-index:2}
+.h-avatars div:nth-child(3){background:#2980b9;z-index:1}
+
+.banner{background:linear-gradient(135deg,var(--green1),var(--green2));border-radius:20px 20px 0 0;padding:20px;position:relative;overflow:hidden;display:flex;align-items:center;min-height:100px}
+.banner h1{font-size:28px;font-weight:800;color:#fff;z-index:2;letter-spacing:-.5px;line-height:1.1}
+.banner svg.illu{position:absolute;right:10px;bottom:0;width:120px;height:120px;z-index:1;opacity:.9}
+
+.page{display:none;flex:1;animation:pageIn .28s cubic-bezier(.2,.8,.2,1)}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.cal-sticky{background:#111;padding:20px 16px;position:sticky;top:70px;z-index:40}
+[data-theme="light"] .cal-sticky{background:var(--card)}
+.cal-title{text-align:center;font-size:15px;font-weight:600;margin-bottom:20px}
+.cal-title span{color:var(--green2)}
+.week{display:flex;justify-content:space-between}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;width:36px}
+.d-name{font-size:13px;color:var(--text2);font-weight:500;transition:color .2s}
+.d-num{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;border-radius:8px;color:var(--text);transition:all .25s cubic-bezier(.2,.8,.2,1)}
+.day.active .d-name{color:var(--green2)}
+.day.active .d-num{background:var(--green2);color:#000;transform:scale(1.05)}
+
+.schedule{padding:0 16px}
+.day-group{margin-top:20px;margin-bottom:30px;scroll-margin-top:180px}
+.day-group-h{font-size:20px;font-weight:700;margin-bottom:16px}
+.day-group-sub{font-size:13px;color:var(--text2);font-weight:400;margin-top:4px}
+.lesson{background:var(--card3);border-radius:14px;padding:14px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .15s,background .2s;position:relative;overflow:hidden}
+.lesson:active{transform:scale(.98)}
+.lesson-info{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;padding-right:10px}
+.l-time{font-size:14px;color:var(--text2)}
+.l-title{font-size:16px;font-weight:600;line-height:1.3}
+.l-task{font-size:13px;color:var(--text3);display:flex;align-items:flex-start;gap:6px;margin-top:4px;line-height:1.4}
+.l-task svg{width:16px;height:16px;fill:var(--green2);flex-shrink:0;margin-top:2px}
+
+.l-grade{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:16px;color:#fff;
+  flex-shrink:0;margin-left:auto;
+  font-stretch:condensed;letter-spacing:-.5px;
+}
+.l-arrow{width:18px;height:18px;fill:var(--dim);flex-shrink:0;margin-left:12px}
+.break{font-size:13px;color:var(--dim);margin:8px 0 8px 16px;font-weight:500}
+.no-sch{border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;color:var(--text2);font-weight:600;margin-top:10px}
+
+.g10{background:var(--g10)}
+.g8{background:var(--g8)}
+.g7{background:var(--g7)}
+.g6{background:var(--g6)}
+.g4{background:var(--g4)}
+
+.segmented{display:flex;background:var(--seg);border-radius:20px;margin:16px;padding:4px}
+.seg-btn{flex:1;text-align:center;padding:10px;border-radius:16px;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer;transition:.2s}
+.seg-btn.active{background:var(--green2);color:#000}
+
+.list-pad{padding:0 16px}
+.sub-card{background:var(--card2);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer;transition:transform .15s}
+.sub-card:active{transform:scale(.98)}
+.sub-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px}
+.sub-title{font-size:16px;font-weight:700;line-height:1.3;flex:1;padding-right:10px}
+.sub-pct{font-size:20px;font-weight:800;white-space:nowrap}
+.grades-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.grades-row::-webkit-scrollbar{display:none}
+.g-item{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0}
+
+.g-box{
+  width:46px;height:46px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:15px;color:#fff;
+  font-stretch:condensed;letter-spacing:-.5px;
+}
+.g-date{font-size:12px;color:var(--text2)}
+
+.fin-card{background:var(--card2);border-radius:16px;padding:16px;margin-bottom:12px}
+.fin-title{font-size:16px;font-weight:700;margin-bottom:20px}
+.q-row{display:flex;gap:8px;justify-content:space-between}
+.q-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px}
+.q-name{font-size:13px;font-weight:500}
+.q-grade{
+  width:100%;max-width:54px;height:48px;background:var(--border);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;
+}
+
+.hw-tabs{display:flex;background:var(--seg);border-radius:20px;margin:16px;padding:4px}
+.hw-tab{flex:1;text-align:center;padding:10px;border-radius:16px;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer;transition:.2s}
+.hw-tab.active{background:var(--green2);color:#000}
+.hw-wrap{padding:0 16px}
+.hw-date{font-size:20px;font-weight:700;margin-bottom:4px}
+.hw-sub{font-size:14px;color:var(--text2);margin-bottom:16px}
+.hw-prog{display:flex;gap:6px;margin-bottom:8px}
+.hw-seg{flex:1;height:6px;background:var(--border);border-radius:3px;transition:background .3s}
+.hw-seg.done{background:var(--green)}
+.hw-count{font-size:14px;margin-bottom:16px;color:var(--text2)}
+.hw-card{background:var(--card2);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;align-items:flex-start;gap:16px;cursor:pointer;transition:background .3s,transform .15s}
+.hw-card:active{transform:scale(.98)}
+.hw-card.done{background:#12261a}
+[data-theme="light"] .hw-card.done{background:#d4f0dc}
+.hw-check{width:26px;height:26px;border:2px solid var(--dim);border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .25s;margin-top:2px}
+.hw-card.done .hw-check{background:var(--green);border-color:var(--green)}
+.hw-card.done .hw-check::after{content:'✓';color:#000;font-weight:900;font-size:17px}
+.hw-info{flex:1;min-width:0}
+.hw-title{font-size:16px;font-weight:600;margin-bottom:4px;line-height:1.3}
+.hw-task{font-size:14px;color:var(--text2);line-height:1.35}
+
+.games-banner{background:linear-gradient(180deg,#5c9ed6,#1c3a5a);border-radius:20px 20px 0 0;padding:20px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;text-align:center}
+.games-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.15),transparent 60%)}
+.games-banner svg.mtn{position:absolute;bottom:0;left:0;width:100%;height:60%;opacity:.4}
+.games-banner h1{font-size:28px;font-weight:800;color:#fff;margin-bottom:10px;z-index:2}
+.games-banner p{font-size:14px;color:#dde;max-width:85%;margin-bottom:20px;z-index:2}
+.game-btn{background:#fff;color:#2c5a7a;padding:12px 28px;border-radius:22px;font-weight:700;font-size:16px;cursor:pointer;z-index:2;transition:transform .15s}
+.game-btn:active{transform:scale(.95)}
+.games-stats{display:flex;justify-content:space-around;padding:20px 16px;gap:12px}
+.stat-card{background:var(--card2);border-radius:16px;padding:16px;flex:1;text-align:center}
+.stat-val{font-size:22px;font-weight:800;color:var(--green)}
+.stat-lbl{font-size:12px;color:var(--text2);margin-top:4px}
+
+.set-item{display:flex;align-items:center;gap:14px;padding:16px;margin:0 16px 12px;background:var(--card2);border-radius:14px;cursor:pointer;transition:transform .15s}
+.set-item:active{transform:scale(.98)}
+.set-icon{width:40px;height:40px;background:rgba(46,204,113,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.set-icon svg{width:20px;height:20px;fill:var(--green2)}
+.set-body{flex:1}
+.set-title{font-size:15px;font-weight:600}
+.set-sub{font-size:13px;color:var(--text2);margin-top:2px}
+.set-arrow{width:18px;height:18px;fill:var(--dim)}
+.switch{width:51px;height:31px;background:var(--dim);border-radius:16px;position:relative;transition:background .25s;flex-shrink:0}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;background:#fff;border-radius:50%;transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.switch.on{background:var(--green)}
+.switch.on::after{transform:translateX(20px)}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:none;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .28s}
+.modal.open{display:flex;opacity:1}
+.modal-sheet{background:var(--bg);width:100%;max-width:520px;border-radius:24px 24px 0 0;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.4,.64,1);max-height:90vh;overflow-y:auto;padding-bottom:calc(20px + var(--safe-b))}
+.modal.open .modal-sheet{transform:translateY(0)}
+.modal-head{background:linear-gradient(135deg,var(--green1),var(--green2));border-radius:24px 24px 0 0;padding:20px;position:relative}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;cursor:pointer}
+.modal-date{font-size:14px;color:rgba(255,255,255,.85);margin-bottom:6px}
+.modal-title{font-size:22px;font-weight:800;color:#fff;margin-bottom:6px;line-height:1.2}
+.modal-desc{font-size:13px;color:rgba(255,255,255,.85);line-height:1.4}
+.modal-body{padding:20px}
+.modal-tabs{display:flex;background:var(--seg);border-radius:14px;padding:4px;margin-bottom:16px}
+.modal-tab{flex:1;text-align:center;padding:10px;border-radius:11px;font-weight:600;font-size:14px;color:var(--text2);cursor:pointer;transition:.2s}
+.modal-tab.active{background:var(--green2);color:#000}
+.modal-tab-content{display:none}
+.modal-tab-content.active{display:block;animation:pageIn .25s}
+.teacher-box{background:var(--card2);border-radius:14px;padding:14px;margin-bottom:16px}
+.teacher-lbl{font-size:12px;color:var(--text2);margin-bottom:4px}
+.teacher-name{font-size:15px;font-weight:600}
+.grade-row{background:var(--card2);border-radius:14px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.grade-row .g-box{width:44px;height:44px;border-radius:12px;font-size:17px}
+.grade-info{flex:1}
+.grade-info-name{font-size:15px;font-weight:600;margin-bottom:2px}
+.grade-info-sub{font-size:13px;color:var(--text2)}
+.hw-tab-check{background:var(--card2);border-radius:14px;padding:14px;display:flex;align-items:center;gap:14px;cursor:pointer;margin-top:12px}
+.hw-tab-check .hw-check{margin-top:0}
+.hw-tab-check.done .hw-check{background:var(--green);border-color:var(--green)}
+.hw-tab-check.done .hw-check::after{content:'✓';color:#000;font-weight:900;font-size:17px}
+
+.edit-mode [data-editable]{display:none !important}
+.edit-mode .edit-input{display:block !important}
+.edit-input{
+  background:var(--card)!important;border:1px solid var(--green2)!important;
+  color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;
+  padding:6px 10px!important;border-radius:8px!important;width:100%!important;
+  display:none;font-size:16px!important;line-height:1.3!important;
+  box-shadow:none!important;-webkit-appearance:none!important;
+}
+.edit-input.grade{width:46px!important;height:46px!important;border-radius:14px!important;text-align:center!important;padding:0!important;font-weight:700!important}
+.edit-input.lesson-grade{width:36px!important;height:36px!important;border-radius:10px!important;text-align:center!important;padding:0!important;font-weight:700!important;font-size:14px!important}
+.edit-input.quarter{width:100%!important;max-width:54px!important;height:48px!important;border-radius:12px!important;text-align:center!important;padding:0!important;font-weight:700!important;font-size:16px!important}
+.edit-mode .g-box,.edit-mode .q-grade,.edit-mode .l-grade{
+  background:transparent!important;border:1px dashed var(--green2)!important;
+}
+
+.edit-bar{
+  position:fixed;bottom:calc(82px + var(--safe-b));left:50%;transform:translateX(-50%);
+  background:var(--card);border-radius:14px;padding:8px;
+  display:none;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:200;
+}
+.edit-mode .edit-bar{display:flex}
+.ebtn{background:var(--green2);color:#000;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
+.ebtn.danger{background:#ff453a;color:#fff}
+
+.nav-wrap{position:fixed;bottom:calc(20px + var(--safe-b));left:0;right:0;display:flex;justify-content:center;z-index:300;pointer-events:none}
+.nav{background:var(--nav);border-radius:32px;display:flex;padding:6px 8px;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:auto}
+.nav-btn{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;transition:background .3s,transform .15s}
+.nav-btn:active{transform:scale(.9)}
+.nav-btn svg{width:22px;height:22px;fill:none;stroke:#aaa;stroke-width:2;transition:stroke .3s}
+.nav-btn.active{background:var(--green2)}
+.nav-btn.active svg{stroke:#000}
+
+.toast{
+  position:fixed;bottom:calc(180px + var(--safe-b));left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--card);color:var(--text);padding:12px 20px;border-radius:14px;
+  font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5);
+  z-index:2000;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.15);transform:scale(0);animation:rip .5s linear;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+
+.empty{text-align:center;color:var(--text2);padding:40px 20px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header class="header">
+  <div class="avatar" id="avatar">С</div>
+  <div class="name-block">
+    <div class="s-name" id="sName" data-editable>САПАРХАН АЙСУЛТАН</div>
+    <input class="edit-input" id="sNameInput" value="САПАРХАН АЙСУЛТАН" onchange="saveName(this.value)">
+    <div class="s-class" id="sClass" data-editable>8 Е</div>
+    <input class="edit-input" id="sClassInput" value="8 Е" onchange="saveClass(this.value)">
+  </div>
+  <div class="h-avatars"><div></div><div></div><div></div></div>
+</header>
+
+<section class="page active" id="page-schedule">
+  <div class="banner">
+    <h1>Расписание</h1>
+    <svg class="illu" viewBox="0 0 100 100" fill="none">
+      <rect x="25" y="20" width="60" height="72" rx="6" fill="#0a1a10"/>
+      <rect x="30" y="30" width="50" height="52" rx="4" fill="#fff"/>
+      <path d="M30 45H80M30 60H80M30 75H80M50 30V82M65 30V82" stroke="#0a1a10" stroke-width="1.5"/>
+      <circle cx="67" cy="52" r="7" fill="none" stroke="#0a1a10" stroke-width="1.5"/>
+      <path d="M67 49V52L69 53" stroke="#0a1a10" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="35" cy="15" r="3" fill="#0a1a10"/>
+      <circle cx="55" cy="15" r="3" fill="#0a1a10"/>
+      <circle cx="75" cy="15" r="3" fill="#0a1a10"/>
+      <path d="M8 78 Q 18 58 28 78 Q 18 88 8 78 Z" fill="#145028"/>
+      <path d="M13 72V90" stroke="#145028" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="cal-sticky">
+    <div class="cal-title">Расписание на <span id="calMonth">декабрь</span></div>
+    <div class="week" id="week"></div>
+  </div>
+  <div class="schedule" id="schedule"></div>
+</section>
+
+<section class="page" id="page-grades">
+  <div class="banner">
+    <h1>Оценки</h1>
+    <svg class="illu" viewBox="0 0 100 100" fill="none">
+      <rect x="28" y="15" width="50" height="72" rx="6" fill="#fff"/>
+      <rect x="33" y="20" width="40" height="12" rx="2" fill="#2ecc71"/>
+      <circle cx="40" cy="42" r="4" fill="none" stroke="#0a1a10" stroke-width="2"/>
+      <path d="M36 42L39 45L44 39" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M48 42H68" stroke="#0a1a10" stroke-width="1.5"/>
+      <circle cx="40" cy="55" r="4" fill="none" stroke="#0a1a10" stroke-width="2"/>
+      <path d="M36 55L39 58L44 52" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M48 55H68" stroke="#0a1a10" stroke-width="1.5"/>
+      <circle cx="40" cy="68" r="4" fill="none" stroke="#0a1a10" stroke-width="2"/>
+      <path d="M36 68L39 71L44 65" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M48 68H68" stroke="#0a1a10" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <div class="segmented">
+    <button class="seg-btn active" onclick="setGradesView('subject')">По предмету</button>
+    <button class="seg-btn" onclick="setGradesView('final')">Итоговые</button>
+  </div>
+  <div class="list-pad" id="subjectsList"></div>
+  <div class="list-pad" id="finalsList" style="display:none"></div>
+</section>
+
+<section class="page" id="page-homework">
+  <div class="banner">
+    <h1>Домашние<br>задания</h1>
+    <svg class="illu" viewBox="0 0 100 100" fill="none">
+      <circle cx="65" cy="35" r="14" fill="#0a1a10"/>
+      <path d="M55 40 Q 57 32 60 36 Q 62 30 65 34 Q 67 30 70 34 Q 72 30 75 36 Q 76 40 72 44" fill="#0a1a10"/>
+      <circle cx="60" cy="37" r="1.5" fill="#fff"/>
+      <circle cx="70" cy="37" r="1.5" fill="#fff"/>
+      <path d="M62 43 Q 65 46 68 43" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M45 55 L 85 55 L 85 88 L 45 88 Z" fill="#fff"/>
+      <path d="M65 55V88" stroke="#0a1a10" stroke-width="1.5"/>
+      <path d="M72 62 L 80 55 L 88 62 L 80 69 Z" fill="#fff" stroke="#0a1a10" stroke-width="1.5"/>
+      <path d="M20 70 L 25 60 L 30 70 L 25 80 Z" fill="#145028"/>
+    </svg>
+  </div>
+  <div class="hw-tabs">
+    <div class="hw-tab active">Предстоящие</div>
+    <div class="hw-tab">Прошедшие</div>
+  </div>
+  <div class="hw-wrap">
+    <div class="hw-date">Пятница, 11 декабря</div>
+    <div class="hw-sub">Завтра</div>
+    <div class="hw-prog" id="hwProg"></div>
+    <div class="hw-count" id="hwCount">Заданий выполнено: 0/5</div>
+    <div id="hwList"></div>
+  </div>
+</section>
+
+<section class="page" id="page-games">
+  <div class="games-banner">
+    <svg class="mtn" viewBox="0 0 100 50" preserveAspectRatio="none">
+      <path d="M0 50 L15 15 L35 40 L55 8 L75 30 L100 12 L100 50 Z" fill="#0a2030"/>
+      <path d="M0 50 L25 25 L45 45 L65 20 L100 40 L100 50 Z" fill="#1a3550"/>
+    </svg>
+    <h1>Winter Challenge</h1>
+    <p>Выполняйте задания, чтобы заработать монеты и открыть карту Freedom!</p>
+    <button class="game-btn">Участвовать</button>
+  </div>
+  <div class="games-stats">
+    <div class="stat-card"><div class="stat-val">580</div><div class="stat-lbl">Монеты</div></div>
+    <div class="stat-card"><div class="stat-val">3</div><div class="stat-lbl">Энергия</div></div>
+    <div class="stat-card"><div class="stat-val">0</div><div class="stat-lbl">Кристаллы</div></div>
+  </div>
+  <div class="list-pad">
+    <div style="font-size:18px;font-weight:700;margin:8px 0 12px">Зарабатывайте монетки</div>
+    <div class="hw-card">
+      <div class="hw-check" style="border-color:var(--green)"></div>
+      <div class="hw-info">
+        <div class="hw-title">Ежедневный вход</div>
+        <div class="hw-task">+50 монет</div>
+      </div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-check" style="border-color:var(--green)"></div>
+      <div class="hw-info">
+        <div class="hw-title">Выполнить все ДЗ</div>
+        <div class="hw-task">+200 монет</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="banner">
+    <h1>Настройки</h1>
+    <svg class="illu" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="35" stroke="#0a1a10" stroke-width="8" stroke-dasharray="8 8"/>
+      <circle cx="50" cy="50" r="12" fill="#0a1a10"/>
+    </svg>
+  </div>
+  <div style="height:16px"></div>
+  
+  <div class="set-item" onclick="toggleTheme()">
+    <div class="set-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+    </div>
+    <div class="set-body">
+      <div class="set-title">Тема оформления</div>
+      <div class="set-sub" id="themeSub">Тёмная</div>
+    </div>
+    <div class="switch on" id="themeSwitch"></div>
+  </div>
+  
+  <div class="set-item" onclick="toast('Русский язык')">
+    <div class="set-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+    </div>
+    <div class="set-body">
+      <div class="set-title">Язык приложения</div>
+      <div class="set-sub">Русский</div>
+    </div>
+    <svg class="set-arrow" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+  </div>
+  
+  <div class="set-item" onclick="toggleEditMode()">
+    <div class="set-icon" style="background:rgba(46,204,113,.15)">
+      <svg viewBox="0 0 24 24" fill="var(--green2)"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+    </div>
+    <div class="set-body">
+      <div class="set-title" style="color:var(--green2)">Режим редактирования</div>
+      <div class="set-sub">Изменить данные приложения</div>
+    </div>
+    <div class="switch" id="editSwitch"></div>
+  </div>
+  
+  <div class="set-item" onclick="resetAll()">
+    <div class="set-icon" style="background:rgba(255,69,58,.15)">
+      <svg viewBox="0 0 24 24" fill="#ff453a"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+    </div>
+    <div class="set-body">
+      <div class="set-title" style="color:#ff453a">Сбросить все данные</div>
+      <div class="set-sub">Вернуть заводские настройки</div>
+    </div>
+  </div>
+  
+  <div style="text-align:center;color:var(--text2);font-size:12px;padding:24px 16px">
+    Bilim Class · v2.4
+  </div>
+</section>
+
+</div>
+
+<div class="edit-bar" id="editBar">
+  <button class="ebtn" onclick="addItem()">+ Добавить</button>
+  <button class="ebtn danger" onclick="removeItem()">− Удалить</button>
+</div>
+
+<div class="modal" id="lessonModal">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-close" onclick="closeModal('lessonModal')">✕</div>
+      <div class="modal-date" id="lmDate">Урок. Чт, 10 декабря</div>
+      <div class="modal-title" id="lmTitle">История Казахстана</div>
+      <div class="modal-desc" id="lmDesc">Переход от политики «военного коммунизма» к НЭПу</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <div class="modal-tab active" onclick="setLessonTab('urok')">Урок</div>
+        <div class="modal-tab" onclick="setLessonTab('dz')">Д/З</div>
+      </div>
+      <div class="modal-tab-content active" id="tab-urok">
+        <div class="teacher-box">
+          <div class="teacher-lbl">Учитель</div>
+          <div class="teacher-name" data-editable id="lmTeacher">—</div>
+          <input class="edit-input" id="lmTeacherInput" onchange="editLessonTeacher(this.value)">
+        </div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:12px">Оценки за урок</div>
+        <div id="lmGrades"></div>
+      </div>
+      <div class="modal-tab-content" id="tab-dz">
+        <div style="font-size:16px;font-weight:700;margin-bottom:12px">Домашнее задание</div>
+        <div id="lmHw" style="font-size:15px;color:var(--text3);line-height:1.5;margin-bottom:16px"></div>
+        <div class="hw-tab-check" id="lmHwCheckWrap" onclick="toggleLessonHw()">
+          <div class="hw-check" id="lmHwCheck"></div>
+          <div style="font-size:15px;font-weight:600">ДЗ выполнено</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="subjectModal">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-close" onclick="closeModal('subjectModal')">✕</div>
+      <div class="modal-date">Предмет</div>
+      <div class="modal-title" id="smTitle">Английский язык</div>
+      <div class="modal-desc" id="smPct">Итог: 94%</div>
+    </div>
+    <div class="modal-body">
+      <div class="teacher-box">
+        <div class="teacher-lbl">Учитель</div>
+        <div class="teacher-name" data-editable id="smTeacher">—</div>
+        <input class="edit-input" id="smTeacherInput" onchange="editSubjectTeacher(this.value)">
+      </div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:12px">Все оценки</div>
+      <div id="smGrades"></div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-wrap">
+  <div class="nav">
+    <div class="nav-btn active" data-tab="schedule" onclick="switchTab('schedule')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
+    <div class="nav-btn" data-tab="grades" onclick="switchTab('grades')">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </div>
+    <div class="nav-btn" data-tab="homework" onclick="switchTab('homework')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    </div>
+    <div class="nav-btn" data-tab="games" onclick="switchTab('games')">
+      <svg viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>
+    </div>
+    <div class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Сохранено</div>
+
+<script>
+// ============ КАЛЕНДАРЬ ============
+const BASE_MONDAY = new Date(2020, 11, 7);
+const FULL_DAY = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const SHORT_DAY = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_NOM = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+
+function dateFor(dayIdx, weekOffset){
+  const d = new Date(BASE_MONDAY);
+  d.setDate(d.getDate() + weekOffset * 7 + dayIdx);
+  return d;
+}
+
+// ============ ПРАЗДНИКИ И КАНИКУЛЫ КАЗАХСТАНА ============
+const HOLIDAYS = [
+  '2025-12-16',
+  '2025-12-29','2025-12-30','2025-12-31',
+  '2026-01-01','2026-01-02','2026-01-03','2026-01-04','2026-01-05','2026-01-06','2026-01-07',
+  '2026-03-08','2026-03-19','2026-03-20','2026-03-21','2026-03-22','2026-03-23',
+  '2026-05-01','2026-05-07','2026-05-09'
+];
+
+function isHoliday(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return HOLIDAYS.includes(`${y}-${m}-${day}`);
+}
+
+function isWeekend(dayIdx){
+  return dayIdx === 5 || dayIdx === 6; // Сб, Вс
+}
+
+function isNoSchool(d, dayIdx){
+  return isWeekend(dayIdx) || isHoliday(d);
+}
+
+// ============ STATE ============
+const STORAGE_KEY = 'bilim_v2';
+
+const DEFAULT_DAYS = [
+  {id:'d0', sub:'Сегодня', lessons:[
+    {t:'08:00 — 08:30', n:'0. Классный час', h:'Повторение', g:null},
+    {t:'08:35 — 09:15', n:'1. История Казахстана', h:'Повторение', g:null},
+    {t:'09:20 — 10:00', n:'2. Математика', h:'Выучить статистические функции', g:'8'},
+    {t:'10:05 — 10:50', n:'3. Английский язык', h:'WB ex 1,2,3 on page 88', g:null}
+  ]},
+  {id:'d1', sub:'Завтра', lessons:[
+    {t:'08:00 — 08:45', n:'1. Русский язык', h:'Упр. 123', g:null},
+    {t:'08:50 — 09:35', n:'2. Алгебра', h:'Параграф 5', g:'10'}
+  ]},
+  {id:'d2', sub:'', lessons:[
+    {t:'08:00 — 08:45', n:'1. Английский язык', h:'do ex 2 on page 46 and retell', g:null},
+    {t:'08:50 — 09:35', n:'2. Алгебра', h:'Повторение', g:null},
+    {t:'13:10 — 13:55', n:'7. Биология', h:'Повторить 23 параграф. Подготовиться к пересказу!', g:null},
+    {t:'14:00 — 14:45', n:'8. Казахский язык и литература (ПВ)', h:'С.Мұқановтың өмірі мен шығармашылығы туралы оқу', g:'7'}
+  ]},
+  {id:'d3', sub:'', lessons:[
+    {t:'08:00 — 08:45', n:'1. Геометрия (ПВ)', h:'Домашнего задания нет', g:null},
+    {t:'08:50 — 09:35', n:'2. Физическая культура', h:'принести спортивную форму', g:null},
+    {t:'09:40 — 10:25', n:'3. Биология', h:'§ 24 — прочитать, подготовиться к пересказу', g:null},
+    {t:'10:35 — 11:20', n:'4. История Казахстана', h:'Подготовиться к СОРу по параграфам 10-15.', g:'7', teacher:'Тіллә Аида Маратқызы', desc:'Переход от политики «военного коммунизма» к НЭПу'}
+  ]},
+  {id:'d4', sub:'', lessons:[
+    {t:'11:30 — 12:15', n:'5. Казахский язык и литература', h:'7 - тапсырма, 118 - бет (жазылым)', g:null},
+    {t:'12:20 — 13:05', n:'6. Систематика живых организмов', h:'Домашнего задания нет', g:null},
+    {t:'13:10 — 13:55', n:'7. Алгебра', h:'Домашнего задания нет', g:null}
+  ]},
+  {id:'d5', sub:'', lessons:[]},
+  {id:'d6', sub:'', lessons:[]}
+];
+
+const DEFAULT_SUBJECTS = [
+  {id:1,title:'История Казахстана',pct:'88%',teacher:'Тіллә Аида Маратқызы',grades:[{v:'7',d:'10 дек.'},{v:'8',d:'16 нояб.'},{v:'10',d:'05 нояб.'},{v:'10',d:'02 нояб.'}]},
+  {id:2,title:'Английский язык',pct:'94%',teacher:'Иванова Мария Петровна',grades:[{v:'10/12',d:'09 дек.'},{v:'10',d:'04 дек.'},{v:'9',d:'02 дек.'},{v:'9',d:'30 нояб.'},{v:'10',d:'27 нояб.'},{v:'10',d:'20 нояб.'}]},
+  {id:3,title:'Геометрия (ПВ)',pct:'',teacher:'',grades:[{v:'9',d:'22 окт.'},{v:'9',d:'24 сент.'},{v:'10',d:'03 сент.'}]},
+  {id:4,title:'Геометрия',pct:'75%',teacher:'',grades:[{v:'9/15',d:'13 окт.'},{v:'9',d:'06 окт.'},{v:'8',d:'29 сент.'},{v:'10',d:'08 сент.'}]},
+  {id:5,title:'Cambridge English for Kazakhstan: Pet',pct:'',teacher:'',grades:[{v:'2',d:'13 нояб.'},{v:'5',d:'06 нояб.'},{v:'8',d:'23 окт.'},{v:'7',d:'25 сент.'}]},
+  {id:6,title:'Немецкий язык: MOSAIK',pct:'50%',teacher:'',grades:[{v:'2',d:'09 нояб.'},{v:'8',d:'02 нояб.'}]},
+  {id:7,title:'Алгебра',pct:'100%',teacher:'',grades:[{v:'10',d:'09 нояб.'},{v:'10',d:'02 нояб.'}]},
+  {id:8,title:'Всемирная история',pct:'86%',teacher:'',grades:[{v:'10',d:'04 нояб.'},{v:'9',d:'21 окт.'},{v:'14/17',d:'21 окт.'},{v:'8',d:'30 сент.'},{v:'12/15',d:'16 сент.'},{v:'9',d:'09 сент.'}]},
+  {id:9,title:'Химия',pct:'100%',teacher:'',grades:[{v:'10',d:'19 нояб.'}]},
+  {id:10,title:'Систематика живых организмов',pct:'',teacher:'',grades:[{v:'10',d:'20 нояб.'},{v:'9',d:'18 сент.'}]},
+  {id:11,title:'Физическая культура',pct:'',teacher:'',grades:[{v:'10',d:'03 дек.'},{v:'7',d:'26 нояб.'},{v:'7',d:'19 нояб.'},{v:'9',d:'10 нояб.'},{v:'7',d:'05 нояб.'}]},
+  {id:12,title:'Биология',pct:'89%',teacher:'',grades:[{v:'10',d:'03 дек.'},{v:'10',d:'02 дек.'},{v:'12/15',d:'26 нояб.'},{v:'9',d:'12 нояб.'},{v:'10',d:'05 нояб.'}]},
+  {id:13,title:'Русский язык',pct:'74%',teacher:'',grades:[{v:'8',d:'01 дек.'},{v:'8',d:'30 нояб.'},{v:'12/15',d:'23 нояб.'},{v:'4',d:'17 нояб.'},{v:'7',d:'09 нояб.'}]},
+  {id:14,title:'Художественный труд',pct:'',teacher:'',grades:[{v:'9',d:'01 дек.'},{v:'10',d:'17 нояб.'},{v:'9',d:'03 нояб.'},{v:'10',d:'06 окт.'},{v:'10',d:'29 сент.'},{v:'9',d:'15 сент.'}]},
+  {id:15,title:'Информатика и искусственный интеллект',pct:'79%',teacher:'',grades:[{v:'10',d:'30 нояб.'},{v:'6',d:'09 нояб.'},{v:'8',d:'02 нояб.'},{v:'7',d:'19 окт.'},{v:'6',d:'12 окт.'},{v:'13/16',d:'12 окт.'}]},
+  {id:16,title:'География (ПВ)',pct:'',teacher:'',grades:[{v:'8',d:'20 нояб.'},{v:'8',d:'16 окт.'},{v:'2',d:'02 окт.'}]},
+  {id:17,title:'Русская литература',pct:'85%',teacher:'',grades:[{v:'8',d:'04 дек.'},{v:'8',d:'02 дек.'},{v:'9',d:'27 нояб.'},{v:'7',d:'20 нояб.'},{v:'13/15',d:'18 нояб.'},{v:'9',d:'13 нояб.'}]},
+  {id:18,title:'Физика',pct:'90%',teacher:'',grades:[{v:'9',d:'03 дек.'},{v:'10/10',d:'25 нояб.'},{v:'10',d:'19 нояб.'},{v:'6',d:'11 нояб.'},{v:'7',d:'05 нояб.'}]},
+  {id:19,title:'Казахский язык и литература (ПВ)',pct:'',teacher:'',grades:[{v:'7',d:'09 дек.'},{v:'7',d:'02 дек.'},{v:'10',d:'04 нояб.'},{v:'6',d:'21 окт.'},{v:'6',d:'15 сент.'},{v:'7',d:'04 сент.'}]},
+  {id:20,title:'География',pct:'86%',teacher:'',grades:[{v:'9',d:'08 дек.'},{v:'10',d:'01 дек.'},{v:'14/15',d:'24 нояб.'},{v:'8',d:'17 нояб.'},{v:'20/20',d:'13 окт.'},{v:'6',d:'06 окт.'}]},
+  {id:21,title:'Казахский язык и литература',pct:'77%',teacher:'',grades:[{v:'11/14',d:'07 дек.'},{v:'8',d:'01 дек.'},{v:'8',d:'27 нояб.'},{v:'8/12',d:'16 нояб.'},{v:'8',d:'06 нояб.'}]}
+];
+
+const DEFAULT_FINALS = [
+  {id:1,title:'Алгебра',q:['4','-','-','-']},
+  {id:2,title:'Физика',q:['4','-','-','-']},
+  {id:3,title:'Биология',q:['4','-','-','-']},
+  {id:4,title:'Геометрия',q:['4','-','-','-']}
+];
+
+const DEFAULT_HW = [
+  {id:1,title:'Формирование жизненного сценария личности',task:'конспект',done:false},
+  {id:2,title:'Английский язык',task:'ex 4,5 on page 48',done:false},
+  {id:3,title:'Русская литература',task:'стр.140-143 конспект, стр. 140-157 прочитать материал учебника',done:false},
+  {id:4,title:'Cambridge English for Kazakhstan: Pet',task:'Unit 4 ex 2',done:false},
+  {id:5,title:'Алгебра',task:'№ 123, 124',done:false}
+];
+
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      return {
+        student:{name:s.student?.name || 'САПАРХАН АЙСУЛТАН',cls:s.student?.cls || '8 Е'},
+        settings:{theme:s.settings?.theme || 'dark'},
+        days:s.days || JSON.parse(JSON.stringify(DEFAULT_DAYS)),
+        subjects:s.subjects || JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+        finals:s.finals || JSON.parse(JSON.stringify(DEFAULT_FINALS)),
+        homework:s.homework || JSON.parse(JSON.stringify(DEFAULT_HW)),
+        activeDay:0, gradesView:'subject', currentTab:'schedule', weekOffset:0
+      };
+    }
+  }catch(e){}
+  return {
+    student:{name:'САПАРХАН АЙСУЛТАН',cls:'8 Е'},
+    settings:{theme:'dark'},
+    days:JSON.parse(JSON.stringify(DEFAULT_DAYS)),
+    subjects:JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+    finals:JSON.parse(JSON.stringify(DEFAULT_FINALS)),
+    homework:JSON.parse(JSON.stringify(DEFAULT_HW)),
+    activeDay:0, gradesView:'subject', currentTab:'schedule', weekOffset:0
+  };
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({...state, activeDay:0, weekOffset:0})); }catch(e){}
+}
+
+function gradeClass(v){
+  if(!v) return 'g10';
+  let num = parseInt(String(v).split('/')[0]);
+  if(isNaN(num)) return 'g10';
+  if(num>=9) return 'g10';
+  if(num===8) return 'g8';
+  if(num===7) return 'g7';
+  if(num>=5) return 'g6';
+  return 'g4';
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg || 'Сохранено';
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>t.classList.remove('show'), 1500);
+}
+function vib(ms){ if(navigator.vibrate) navigator.vibrate(ms||8); }
+function ripple(e){
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const rip = document.createElement('span');
+  rip.className = 'ripple';
+  const size = Math.max(r.width, r.height);
+  rip.style.width = rip.style.height = size+'px';
+  rip.style.left = (e.clientX - r.left - size/2)+'px';
+  rip.style.top = (e.clientY - r.top - size/2)+'px';
+  el.appendChild(rip);
+  setTimeout(()=>rip.remove(), 500);
+}
+
+// ============ WEEK RENDERING ============
+function renderWeek(){
+  document.getElementById('week').innerHTML = state.days.map((d,i)=>{
+    const date = dateFor(i, state.weekOffset);
+    const noSchool = isNoSchool(date, i);
+    return `
+      <div class="day ${i===state.activeDay?'active':''}" onclick="pickDay(${i})">
+        <div class="d-name">${SHORT_DAY[i]}</div>
+        <div class="d-num">${date.getDate()}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateWeekTitle(){
+  const monday = dateFor(0, state.weekOffset);
+  document.getElementById('calMonth').textContent = MONTHS_NOM[monday.getMonth()];
+}
+
+function changeWeek(delta){
+  state.weekOffset += delta;
+  state.activeDay = 0;
+  renderWeek();
+  renderSchedule();
+  updateWeekTitle();
+  window.scrollTo({top:0, behavior:'smooth'});
+  // Тост убран
+}
+
+// ============ SWIPE (исправленное направление) ============
+let _tx = 0, _ty = 0, _edge = false;
+document.getElementById('page-schedule').addEventListener('touchstart', e=>{
+  _tx = e.touches[0].clientX;
+  _ty = e.touches[0].clientY;
+  _edge = _tx < 30;
+}, {passive:true});
+document.getElementById('page-schedule').addEventListener('touchend', e=>{
+  if(_edge) return;
+  const dx = e.changedTouches[0].clientX - _tx;
+  const dy = e.changedTouches[0].clientY - _ty;
+  if(Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.5){
+    if(dx < 0) changeWeek(1);   // свайп ВЛЕВО → следующая неделя
+    else changeWeek(-1);        // свайп ВПРАВО → предыдущая
+  }
+}, {passive:true});
+
+function pickDay(i){
+  vib();
+  state.activeDay = i;
+  renderWeek();
+  const el = document.getElementById(state.days[i].id);
+  if(el){
+    _autoScroll = true;
+    const y = el.getBoundingClientRect().top + window.pageYOffset - 175;
+    window.scrollTo({top: Math.max(0,y), behavior:'smooth'});
+    clearTimeout(_autoScrollTm);
+    _autoScrollTm = setTimeout(()=>{ _autoScroll = false; }, 700);
+  }
+}
+
+function renderSchedule(){
+  const c = document.getElementById('schedule');
+  c.innerHTML = state.days.map((day,dIdx)=>{
+    const date = dateFor(dIdx, state.weekOffset);
+    const dateStr = `${FULL_DAY[dIdx]} · ${String(date.getDate()).padStart(2,'0')} ${MONTHS_GEN[date.getMonth()]}`;
+    const sub = state.weekOffset === 0 ? (day.sub || '') : '';
+    const noSchool = isNoSchool(date, dIdx);
+    
+    let lessons = '';
+    if(noSchool || day.lessons.length === 0){
+      lessons = '<div class="no-sch">Нет расписания на этот день</div>';
+    } else {
+      lessons = day.lessons.map((l,lIdx)=>{
+        const grade = l.g ? `<div class="l-grade ${gradeClass(l.g)}" data-editable>${l.g}</div>` : '';
+        // В режиме редактирования ВСЕГДА показываем поле для оценки
+        const gradeEdit = `<input class="edit-input lesson-grade" value="${l.g||''}" placeholder="—" onchange="editLessonGrade(${dIdx},${lIdx},this.value)">`;
+        return `
+          <div class="lesson" onclick="openLesson(${dIdx},${lIdx},event)">
+            <div class="lesson-info">
+              <div class="l-time" data-editable>${l.t}</div>
+              <input class="edit-input" value="${l.t}" onchange="editLesson(${dIdx},${lIdx},'t',this.value)">
+              <div class="l-title" data-editable>${l.n}</div>
+              <input class="edit-input" value="${l.n}" onchange="editLesson(${dIdx},${lIdx},'n',this.value)">
+              <div class="l-task" data-editable>
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>${l.h}</span>
+              </div>
+              <input class="edit-input" value="${l.h}" onchange="editLesson(${dIdx},${lIdx},'h',this.value)">
+            </div>
+            ${grade}
+            ${gradeEdit}
+            <svg class="l-arrow" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          </div>
+          ${lIdx < day.lessons.length-1 ? '<div class="break">Перемена 5 минут</div>' : ''}
+        `;
+      }).join('');
+    }
+    return `
+      <div class="day-group" id="${day.id}">
+        <div class="day-group-h">${dateStr}${sub?`<div class="day-group-sub">${sub}</div>`:''}</div>
+        ${lessons}
+      </div>
+    `;
+  }).join('');
+}
+
+// Scroll sync
+let _autoScroll = false, _autoScrollTm, _scrollTick = false;
+window.addEventListener('scroll', ()=>{
+  if(state.currentTab !== 'schedule' || _autoScroll || _scrollTick) return;
+  _scrollTick = true;
+  requestAnimationFrame(()=>{
+    const calEl = document.querySelector('.cal-sticky');
+    const calBottom = calEl ? calEl.getBoundingClientRect().bottom : 170;
+    const threshold = Math.max(80, calBottom + 15);
+    let active = 0;
+    state.days.forEach((d,i)=>{
+      const el = document.getElementById(d.id);
+      if(el && el.getBoundingClientRect().top <= threshold) active = i;
+    });
+    if(active !== state.activeDay){
+      state.activeDay = active;
+      renderWeek();
+    }
+    _scrollTick = false;
+  });
+}, {passive:true});
+
+function renderSubjects(){
+  const c = document.getElementById('subjectsList');
+  c.innerHTML = state.subjects.map((s,si)=>`
+    <div class="sub-card" onclick="openSubject(${si},event)">
+      <div class="sub-h">
+        <div class="sub-title" data-editable>${s.title}</div>
+        <input class="edit-input" value="${s.title}" onchange="editSubject(${si},'title',this.value)">
+        ${s.pct ? `<div class="sub-pct" data-editable>${s.pct}</div>
+          <input class="edit-input" style="max-width:80px;text-align:right" value="${s.pct}" onchange="editSubject(${si},'pct',this.value)">` : ''}
+      </div>
+      <div class="grades-row">
+        ${s.grades.map((g,gi)=>`
+          <div class="g-item">
+            <div class="g-box ${gradeClass(g.v)}" data-editable>${g.v}</div>
+            <input class="edit-input grade" value="${g.v}" onchange="editGrade(${si},${gi},'v',this.value)">
+            <div class="g-date" data-editable>${g.d}</div>
+            <input class="edit-input" style="font-size:12px;text-align:center;padding:2px" value="${g.d}" onchange="editGrade(${si},${gi},'d',this.value)">
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderFinals(){
+  document.getElementById('finalsList').innerHTML = state.finals.map((f,fi)=>`
+    <div class="fin-card">
+      <div class="fin-title" data-editable>${f.title}</div>
+      <input class="edit-input" value="${f.title}" onchange="editFinal(${fi},'title',this.value)" style="margin-bottom:16px">
+      <div class="q-row">
+        ${f.q.map((g,qi)=>`
+          <div class="q-item">
+            <div class="q-name">${qi+1}-я</div>
+            <div class="q-grade" data-editable>${g}</div>
+            <input class="edit-input quarter" value="${g}" onchange="editFinal(${fi},'q${qi}',this.value)">
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function setGradesView(view){
+  state.gradesView = view;
+  document.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active', b.textContent.includes('Итог') === (view==='final')));
+  document.getElementById('subjectsList').style.display = view==='subject'?'':'none';
+  document.getElementById('finalsList').style.display = view==='final'?'':'none';
+}
+
+function renderHw(){
+  const done = state.homework.filter(h=>h.done).length;
+  document.getElementById('hwProg').innerHTML = state.homework.map(h=>`<div class="hw-seg ${h.done?'done':''}"></div>`).join('');
+  document.getElementById('hwCount').textContent = `Заданий выполнено: ${done}/${state.homework.length}`;
+  document.getElementById('hwList').innerHTML = state.homework.map((h,i)=>`
+    <div class="hw-card ${h.done?'done':''}" onclick="toggleHw(${i})">
+      <div class="hw-check"></div>
+      <div class="hw-info">
+        <div class="hw-title">${h.title}</div>
+        <div class="hw-task">${h.task}</div>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleHw(i){
+  vib();
+  state.homework[i].done = !state.homework[i].done;
+  saveState();
+  renderHw();
+  if(state.homework[i].done) toast('Выполнено ✓');
+}
+
+function switchTab(tab){
+  vib();
+  state.currentTab = tab;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ============ LESSON MODAL ============
+let _curLesson = {d:0,l:0};
+function openLesson(di, li, e){
+  if(e && e.target.closest('input')) return;
+  if(e) e.stopPropagation();
+  vib();
+  const d = state.days[di], l = d.lessons[li];
+  _curLesson = {d:di, l:li};
+  const date = dateFor(di, state.weekOffset);
+  document.getElementById('lmDate').textContent = `Урок. ${SHORT_DAY[di]}, ${date.getDate()} ${MONTHS_GEN[date.getMonth()]}`;
+  document.getElementById('lmTitle').textContent = (l.n||'').split('. ')[1] || l.n;
+  document.getElementById('lmDesc').textContent = l.desc || l.h;
+  document.getElementById('lmTeacher').textContent = l.teacher || '—';
+  document.getElementById('lmTeacherInput').value = l.teacher || '';
+  document.getElementById('lmHw').textContent = l.h;
+  document.getElementById('lmGrades').innerHTML = l.g ? `
+    <div class="grade-row">
+      <div class="g-box ${gradeClass(l.g)}">${l.g}</div>
+      <div class="grade-info">
+        <div class="grade-info-name">Формативная оценка</div>
+        <div class="grade-info-sub">Нет комментария</div>
+      </div>
+    </div>
+  ` : '<div class="empty">Оценок за урок нет</div>';
+  document.getElementById('lmHwCheckWrap').classList.toggle('done', !!l.hwDone);
+  setLessonTab('urok');
+  openModal('lessonModal');
+}
+function setLessonTab(t){
+  document.querySelectorAll('#lessonModal .modal-tab').forEach((el,i)=>el.classList.toggle('active', (i===0)===(t==='urok')));
+  document.querySelectorAll('#lessonModal .modal-tab-content').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+function toggleLessonHw(){
+  vib();
+  const {d,l} = _curLesson;
+  state.days[d].lessons[l].hwDone = !state.days[d].lessons[l].hwDone;
+  saveState();
+  document.getElementById('lmHwCheckWrap').classList.toggle('done', state.days[d].lessons[l].hwDone);
+  if(state.days[d].lessons[l].hwDone) toast('ДЗ отмечено ✓');
+}
+function editLessonTeacher(v){
+  const {d,l} = _curLesson;
+  state.days[d].lessons[l].teacher = v;
+  saveState();
+}
+
+// ============ SUBJECT MODAL ============
+let _curSubject = 0;
+function openSubject(i, e){
+  if(e && e.target.closest('input')) return;
+  if(e) e.stopPropagation();
+  vib();
+  _curSubject = i;
+  const s = state.subjects[i];
+  document.getElementById('smTitle').textContent = s.title;
+  document.getElementById('smPct').textContent = s.pct ? `Итог: ${s.pct}` : 'Итог не выставлен';
+  document.getElementById('smTeacher').textContent = s.teacher || '—';
+  document.getElementById('smTeacherInput').value = s.teacher || '';
+  document.getElementById('smGrades').innerHTML = s.grades.map(g=>`
+    <div class="grade-row">
+      <div class="g-box ${gradeClass(g.v)}">${g.v}</div>
+      <div class="grade-info">
+        <div class="grade-info-name">${g.v} баллов</div>
+        <div class="grade-info-sub">${g.d}</div>
+      </div>
+    </div>
+  `).join('');
+  openModal('subjectModal');
+}
+function editSubjectTeacher(v){
+  state.subjects[_curSubject].teacher = v;
+  saveState();
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  document.documentElement.style.overflow = 'hidden';
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  document.documentElement.style.overflow = '';
+}
+document.querySelectorAll('.modal').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target === m) closeModal(m.id); });
+});
+
+function toggleTheme(){
+  vib();
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  state.settings.theme = next;
+  saveState();
+  document.getElementById('themeSub').textContent = next==='dark'?'Тёмная':'Светлая';
+  document.getElementById('themeSwitch').classList.toggle('on', next==='dark');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', next==='dark'?'#0f0f0f':'#f2f2f7');
+}
+
+function toggleEditMode(){
+  vib();
+  const on = !document.body.classList.contains('edit-mode');
+  document.body.classList.toggle('edit-mode', on);
+  document.getElementById('editSwitch').classList.toggle('on', on);
+  if(!on){ renderAll(); toast('Сохранено'); }
+  else { toast('Режим редактирования'); }
+}
+
+function saveName(v){ state.student.name = v; saveState(); document.getElementById('sName').textContent = v; document.getElementById('avatar').textContent = (v[0]||'С').toUpperCase(); }
+function saveClass(v){ state.student.cls = v; saveState(); document.getElementById('sClass').textContent = v; }
+
+function editLesson(di, li, field, v){ state.days[di].lessons[li][field] = v; saveState(); }
+function editLessonGrade(di, li, v){ state.days[di].lessons[li].g = v || null; saveState(); }
+function editSubject(i, field, v){ state.subjects[i][field] = v; saveState(); }
+function editGrade(si, gi, field, v){ state.subjects[si].grades[gi][field] = v; saveState(); }
+function editFinal(fi, field, v){
+  if(field.startsWith('q')){ state.finals[fi].q[parseInt(field[1])] = v; }
+  else { state.finals[fi][field] = v; }
+  saveState();
+}
+
+function addItem(){
+  vib();
+  const tab = state.currentTab;
+  if(tab==='schedule'){
+    state.days[state.activeDay].lessons.push({t:'00:00 — 00:45', n:'Новый урок', h:'Нет задания', g:null});
+    renderSchedule();
+  } else if(tab==='grades'){
+    if(state.gradesView==='subject'){
+      state.subjects.push({id:Date.now(), title:'Новый предмет', pct:'', teacher:'', grades:[{v:'-', d:'—'}]});
+      renderSubjects();
+    } else {
+      state.finals.push({id:Date.now(), title:'Новый предмет', q:['-','-','-','-']});
+      renderFinals();
+    }
+  }
+  saveState(); toast('Добавлено');
+}
+function removeItem(){
+  vib();
+  const tab = state.currentTab;
+  if(tab==='schedule' && state.days[state.activeDay].lessons.length>0){
+    state.days[state.activeDay].lessons.pop();
+    renderSchedule();
+  } else if(tab==='grades'){
+    if(state.gradesView==='subject' && state.subjects.length>0){ state.subjects.pop(); renderSubjects(); }
+    else if(state.gradesView==='final' && state.finals.length>0){ state.finals.pop(); renderFinals(); }
+  }
+  saveState(); toast('Удалено');
+}
+
+function resetAll(){
+  if(!confirm('Сбросить всё?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function renderAll(){
+  document.getElementById('sName').textContent = state.student.name;
+  document.getElementById('sNameInput').value = state.student.name;
+  document.getElementById('sClass').textContent = state.student.cls;
+  document.getElementById('sClassInput').value = state.student.cls;
+  document.getElementById('avatar').textContent = (state.student.name[0]||'С').toUpperCase();
+  document.documentElement.setAttribute('data-theme', state.settings.theme);
+  document.getElementById('themeSub').textContent = state.settings.theme==='dark'?'Тёмная':'Светлая';
+  document.getElementById('themeSwitch').classList.toggle('on', state.settings.theme==='dark');
+  renderWeek();
+  updateWeekTitle();
+  renderSchedule();
+  renderSubjects();
+  renderFinals();
+  renderHw();
+  setGradesView(state.gradesView);
+  switchTab(state.currentTab);
+}
+
+document.addEventListener('click', e=>{
+  const el = e.target.closest('.lesson,.sub-card,.hw-card,.set-item');
+  if(el) ripple(e);
+}, {passive:true});
+
+renderAll();
+</script>
+</body>
+</html>
