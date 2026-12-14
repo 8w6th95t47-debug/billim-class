@@ -9,8 +9,7 @@
 <meta name="theme-color" content="#0f0f0f">
 <meta name="color-scheme" content="dark light">
 <title>Bilim Class</title>
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="IMG_0361.jpeg">
 <style>
 :root{
   --bg:#0f0f0f; --card:#1c1c1e; --card2:#151517; --card3:#18181a;
@@ -19,6 +18,7 @@
   --nav:#333; --border:#2c2c2e; --seg:#1c1c1e;
   --g10:#3a6b5a; --g8:#6f7f42; --g7:#8c8a38; --g6:#9d9124; --g4:#8a4444;
   --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
 }
 [data-theme="light"]{
   --bg:#f2f2f7; --card:#fff; --card2:#fff; --card3:#f8f8fa;
@@ -43,7 +43,12 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
 
 #app{min-height:100vh;padding-bottom:calc(120px + var(--safe-b));display:flex;flex-direction:column}
 
-.header{display:flex;align-items:center;padding:14px 16px;background:var(--bg);position:sticky;top:0;z-index:50}
+/* ИСПРАВЛЕНО: отступ сверху под статус-бар iPhone */
+.header{
+  display:flex;align-items:center;
+  padding:calc(14px + var(--safe-t)) 16px 14px;
+  background:var(--bg);position:sticky;top:0;z-index:50;
+}
 .avatar{width:42px;height:42px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin-right:12px;color:#000;flex-shrink:0}
 .name-block{flex:1;min-width:0}
 .s-name{font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -62,7 +67,13 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
 .page.active{display:block}
 @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-.cal-sticky{background:#111;padding:20px 16px;position:sticky;top:70px;z-index:40}
+/* ИСПРАВЛЕНО: календарь прилипает с учётом высоты шапки + статус-бара */
+.cal-sticky{
+  background:#111;padding:20px 16px;
+  position:sticky;
+  top:calc(70px + var(--safe-t));
+  z-index:40;
+}
 [data-theme="light"] .cal-sticky{background:var(--card)}
 .cal-title{text-align:center;font-size:15px;font-weight:600;margin-bottom:20px}
 .cal-title span{color:var(--green2)}
@@ -74,7 +85,7 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
 .day.active .d-num{background:var(--green2);color:#000;transform:scale(1.05)}
 
 .schedule{padding:0 16px}
-.day-group{margin-top:20px;margin-bottom:30px;scroll-margin-top:180px}
+.day-group{margin-top:20px;margin-bottom:30px}
 .day-group-h{font-size:20px;font-weight:700;margin-bottom:16px}
 .day-group-sub{font-size:13px;color:var(--text2);font-weight:400;margin-top:4px}
 .lesson{background:var(--card3);border-radius:14px;padding:14px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .15s,background .2s;position:relative;overflow:hidden}
@@ -435,7 +446,7 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
   </div>
   
   <div style="text-align:center;color:var(--text2);font-size:12px;padding:24px 16px">
-    Bilim Class · v2.4
+    Bilim Class · v2.5
   </div>
 </section>
 
@@ -523,7 +534,6 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
 <div class="toast" id="toast">Сохранено</div>
 
 <script>
-// ============ КАЛЕНДАРЬ ============
 const BASE_MONDAY = new Date(2020, 11, 7);
 const FULL_DAY = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const SHORT_DAY = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -536,7 +546,6 @@ function dateFor(dayIdx, weekOffset){
   return d;
 }
 
-// ============ ПРАЗДНИКИ И КАНИКУЛЫ КАЗАХСТАНА ============
 const HOLIDAYS = [
   '2025-12-16',
   '2025-12-29','2025-12-30','2025-12-31',
@@ -544,23 +553,15 @@ const HOLIDAYS = [
   '2026-03-08','2026-03-19','2026-03-20','2026-03-21','2026-03-22','2026-03-23',
   '2026-05-01','2026-05-07','2026-05-09'
 ];
-
 function isHoliday(d){
   const y = d.getFullYear();
   const m = String(d.getMonth()+1).padStart(2,'0');
   const day = String(d.getDate()).padStart(2,'0');
   return HOLIDAYS.includes(`${y}-${m}-${day}`);
 }
+function isWeekend(dayIdx){ return dayIdx === 5 || dayIdx === 6; }
+function isNoSchool(d, dayIdx){ return isWeekend(dayIdx) || isHoliday(d); }
 
-function isWeekend(dayIdx){
-  return dayIdx === 5 || dayIdx === 6; // Сб, Вс
-}
-
-function isNoSchool(d, dayIdx){
-  return isWeekend(dayIdx) || isHoliday(d);
-}
-
-// ============ STATE ============
 const STORAGE_KEY = 'bilim_v2';
 
 const DEFAULT_DAYS = [
@@ -696,11 +697,9 @@ function ripple(e){
   setTimeout(()=>rip.remove(), 500);
 }
 
-// ============ WEEK RENDERING ============
 function renderWeek(){
   document.getElementById('week').innerHTML = state.days.map((d,i)=>{
     const date = dateFor(i, state.weekOffset);
-    const noSchool = isNoSchool(date, i);
     return `
       <div class="day ${i===state.activeDay?'active':''}" onclick="pickDay(${i})">
         <div class="d-name">${SHORT_DAY[i]}</div>
@@ -722,10 +721,8 @@ function changeWeek(delta){
   renderSchedule();
   updateWeekTitle();
   window.scrollTo({top:0, behavior:'smooth'});
-  // Тост убран
 }
 
-// ============ SWIPE (исправленное направление) ============
 let _tx = 0, _ty = 0, _edge = false;
 document.getElementById('page-schedule').addEventListener('touchstart', e=>{
   _tx = e.touches[0].clientX;
@@ -737,8 +734,8 @@ document.getElementById('page-schedule').addEventListener('touchend', e=>{
   const dx = e.changedTouches[0].clientX - _tx;
   const dy = e.changedTouches[0].clientY - _ty;
   if(Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.5){
-    if(dx < 0) changeWeek(1);   // свайп ВЛЕВО → следующая неделя
-    else changeWeek(-1);        // свайп ВПРАВО → предыдущая
+    if(dx < 0) changeWeek(1);
+    else changeWeek(-1);
   }
 }, {passive:true});
 
@@ -749,7 +746,11 @@ function pickDay(i){
   const el = document.getElementById(state.days[i].id);
   if(el){
     _autoScroll = true;
-    const y = el.getBoundingClientRect().top + window.pageYOffset - 175;
+    const headerEl = document.querySelector('.header');
+    const calEl = document.querySelector('.cal-sticky');
+    const offset = (headerEl ? headerEl.getBoundingClientRect().height : 70) +
+                   (calEl ? calEl.getBoundingClientRect().height : 100);
+    const y = el.getBoundingClientRect().top + window.pageYOffset - offset + 2;
     window.scrollTo({top: Math.max(0,y), behavior:'smooth'});
     clearTimeout(_autoScrollTm);
     _autoScrollTm = setTimeout(()=>{ _autoScroll = false; }, 700);
@@ -770,7 +771,6 @@ function renderSchedule(){
     } else {
       lessons = day.lessons.map((l,lIdx)=>{
         const grade = l.g ? `<div class="l-grade ${gradeClass(l.g)}" data-editable>${l.g}</div>` : '';
-        // В режиме редактирования ВСЕГДА показываем поле для оценки
         const gradeEdit = `<input class="edit-input lesson-grade" value="${l.g||''}" placeholder="—" onchange="editLessonGrade(${dIdx},${lIdx},this.value)">`;
         return `
           <div class="lesson" onclick="openLesson(${dIdx},${lIdx},event)">
@@ -802,7 +802,6 @@ function renderSchedule(){
   }).join('');
 }
 
-// Scroll sync
 let _autoScroll = false, _autoScrollTm, _scrollTick = false;
 window.addEventListener('scroll', ()=>{
   if(state.currentTab !== 'schedule' || _autoScroll || _scrollTick) return;
@@ -904,7 +903,6 @@ function switchTab(tab){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-// ============ LESSON MODAL ============
 let _curLesson = {d:0,l:0};
 function openLesson(di, li, e){
   if(e && e.target.closest('input')) return;
@@ -951,7 +949,6 @@ function editLessonTeacher(v){
   saveState();
 }
 
-// ============ SUBJECT MODAL ============
 let _curSubject = 0;
 function openSubject(i, e){
   if(e && e.target.closest('input')) return;
