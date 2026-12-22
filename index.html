@@ -95,6 +95,16 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
 .l-task{font-size:13px;color:var(--text3);display:flex;align-items:flex-start;gap:6px;margin-top:4px;line-height:1.4}
 .l-task svg{width:16px;height:16px;fill:var(--green2);flex-shrink:0;margin-top:2px}
 
+/* окно 60 минут */
+.lesson-window{
+  padding:14px 16px;text-align:center;
+  color:var(--text2);background:var(--card3);
+  border-radius:14px;margin-bottom:8px;
+  border:1px dashed var(--border);
+}
+.lw-time{font-size:13px;color:var(--text2);margin-bottom:4px}
+.lw-text{font-size:13px;font-weight:600}
+
 .l-grade{
   width:36px;height:36px;border-radius:10px;
   display:flex;align-items:center;justify-content:center;
@@ -445,7 +455,7 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
   </div>
   
   <div style="text-align:center;color:var(--text2);font-size:12px;padding:24px 16px">
-    Bilim Class · v2.6
+    Bilim Class · v2.7
   </div>
 </section>
 
@@ -480,7 +490,8 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
       </div>
       <div class="modal-tab-content" id="tab-dz">
         <div style="font-size:16px;font-weight:700;margin-bottom:12px">Домашнее задание</div>
-        <div id="lmHw" style="font-size:15px;color:var(--text3);line-height:1.5;margin-bottom:16px"></div>
+        <div id="lmHw" data-editable style="font-size:15px;color:var(--text3);line-height:1.5;margin-bottom:16px"></div>
+        <input class="edit-input" id="lmHwInput" onchange="editLessonHwInModal(this.value)" placeholder="Домашнего задания нет">
         <div class="hw-tab-check" id="lmHwCheckWrap" onclick="toggleLessonHw()">
           <div class="hw-check" id="lmHwCheck"></div>
           <div style="font-size:15px;font-weight:600">ДЗ выполнено</div>
@@ -558,18 +569,15 @@ function currentWeekOffset(){
   return Math.round((mondayOf(new Date()) - BASE_MONDAY) / (7*86400000));
 }
 
-// Праздники и каникулы РК
 function isHoliday(d){
   const m = d.getMonth()+1, day = d.getDate();
-  // Зимние каникулы: с 28 декабря по 10 января
   if(m===12 && day>=28) return true;
   if(m===1 && day<=10) return true;
-  // Праздники
-  if(m===1 && (day===1 || day===2 || day===7)) return true; // Новый год + Рождество
-  if(m===3 && day===8) return true;                          // 8 марта
-  if(m===3 && day>=21 && day<=23) return true;               // Наурыз
-  if(m===5 && (day===1 || day===7 || day===9)) return true;  // 1, 7, 9 мая
-  if(m===12 && day===16) return true;                        // День Независимости
+  if(m===1 && (day===1 || day===2 || day===7)) return true;
+  if(m===3 && day===8) return true;
+  if(m===3 && day>=21 && day<=23) return true;
+  if(m===5 && (day===1 || day===7 || day===9)) return true;
+  if(m===12 && day===16) return true;
   return false;
 }
 function isWeekend(dayIdx){ return dayIdx===5 || dayIdx===6; }
@@ -585,34 +593,55 @@ function daySubLabel(date){
 }
 
 const STORAGE_KEY = 'bilim_v2';
+const SCHEMA_VERSION = 3;
 
+// ===== НОВОЕ РАСПИСАНИЕ (без ДЗ — ДЗ теперь по датам) =====
 const DEFAULT_DAYS = [
   {id:'d0', sub:'', lessons:[
-    {t:'08:00 — 08:30', n:'0. Классный час', h:'Повторение', g:null},
-    {t:'08:35 — 09:15', n:'1. История Казахстана', h:'Повторение', g:null},
-    {t:'09:20 — 10:00', n:'2. Математика', h:'Выучить статистические функции', g:'8'},
-    {t:'10:05 — 10:50', n:'3. Английский язык', h:'WB ex 1,2,3 on page 88', g:null}
+    {t:'08:00 — 08:30', n:'0. Классный час'},
+    {t:'08:35 — 09:20', n:'1. История Казахстана'},
+    {t:'09:25 — 10:10', n:'2. Информатика и искусственный интеллект'},
+    {t:'10:15 — 11:00', n:'3. Немецкий язык: MOSAIK'},
+    {t:'11:05 — 11:50', n:'4. Русский язык'},
+    {t:'11:55 — 12:40', n:'5. Алгебра'},
+    {t:'12:45 — 13:30', n:'6. Английский язык'},
+    {t:'13:35 — 14:20', n:'7. Казахский язык и литература'}
   ]},
   {id:'d1', sub:'', lessons:[
-    {t:'08:00 — 08:45', n:'1. Русский язык', h:'Упр. 123', g:null},
-    {t:'08:50 — 09:35', n:'2. Алгебра', h:'Параграф 5', g:'10'}
+    {t:'08:00 — 08:45', n:'1. Русский язык'},
+    {t:'08:50 — 09:35', n:'2. Физическая культура'},
+    {t:'09:40 — 10:25', n:'3. Казахский язык и литература'},
+    {t:'10:30 — 11:15', n:'4. Художественный труд'},
+    {t:'11:20 — 12:05', n:'5. Геометрия'},
+    {t:'12:10 — 12:55', n:'6. Химия'},
+    {t:'13:00 — 13:45', n:'7. География'}
   ]},
   {id:'d2', sub:'', lessons:[
-    {t:'08:00 — 08:45', n:'1. Английский язык', h:'do ex 2 on page 46 and retell', g:null},
-    {t:'08:50 — 09:35', n:'2. Алгебра', h:'Повторение', g:null},
-    {t:'13:10 — 13:55', n:'7. Биология', h:'Повторить 23 параграф. Подготовиться к пересказу!', g:null},
-    {t:'14:00 — 14:45', n:'8. Казахский язык и литература (ПВ)', h:'С.Мұқановтың өмірі мен шығармашылығы туралы оқу', g:'7'}
+    {t:'08:00 — 08:45', n:'1. Английский язык'},
+    {t:'08:50 — 09:35', n:'2. Алгебра'},
+    {t:'09:40 — 10:25', n:'3. Всемирная история'},
+    {t:'10:30 — 11:15', n:'4. Русская литература'},
+    {t:'11:15 — 12:15', win:true},
+    {t:'12:15 — 13:00', n:'5. Физика'},
+    {t:'13:05 — 13:50', n:'6. Биология'}
   ]},
   {id:'d3', sub:'', lessons:[
-    {t:'08:00 — 08:45', n:'1. Геометрия (ПВ)', h:'Домашнего задания нет', g:null},
-    {t:'08:50 — 09:35', n:'2. Физическая культура', h:'принести спортивную форму', g:null},
-    {t:'09:40 — 10:25', n:'3. Биология', h:'§ 24 — прочитать, подготовиться к пересказу', g:null},
-    {t:'10:35 — 11:20', n:'4. История Казахстана', h:'Подготовиться к СОРу по параграфам 10-15.', g:'7', teacher:'Тіллә Аида Маратқызы', desc:'Переход от политики «военного коммунизма» к НЭПу'}
+    {t:'08:00 — 08:45', n:'1. Геометрия (ПВ)'},
+    {t:'08:50 — 09:35', n:'2. Физическая культура'},
+    {t:'09:40 — 10:25', n:'3. Биология'},
+    {t:'10:30 — 11:15', n:'4. История Казахстана'},
+    {t:'11:20 — 12:05', n:'5. География (ПВ)'},
+    {t:'12:10 — 12:55', n:'6. Физика'},
+    {t:'13:00 — 13:45', n:'7. Химия'}
   ]},
   {id:'d4', sub:'', lessons:[
-    {t:'11:30 — 12:15', n:'5. Казахский язык и литература', h:'7 - тапсырма, 118 - бет (жазылым)', g:null},
-    {t:'12:20 — 13:05', n:'6. Систематика живых организмов', h:'Домашнего задания нет', g:null},
-    {t:'13:10 — 13:55', n:'7. Алгебра', h:'Домашнего задания нет', g:null}
+    {t:'08:00 — 08:45', n:'1. Формирование жизненного сценария личности'},
+    {t:'08:50 — 09:35', n:'2. Английский язык'},
+    {t:'09:40 — 10:25', n:'3. Русская литература'},
+    {t:'10:30 — 11:15', n:'4. Cambridge English for Kazakhstan: Pet'},
+    {t:'11:20 — 12:05', n:'5. Казахский язык и литература'},
+    {t:'12:10 — 12:55', n:'6. Систематика живых организмов'},
+    {t:'13:00 — 13:45', n:'7. Алгебра'}
   ]},
   {id:'d5', sub:'', lessons:[]},
   {id:'d6', sub:'', lessons:[]}
@@ -663,19 +692,39 @@ function loadState(){
     const raw = localStorage.getItem(STORAGE_KEY);
     if(raw){
       const s = JSON.parse(raw);
+      if(s.version && s.version >= SCHEMA_VERSION){
+        return {
+          version: SCHEMA_VERSION,
+          student:s.student || {name:'САПАРХАН АЙСУЛТАН',cls:'8 Е'},
+          settings:s.settings || {theme:'dark'},
+          days:s.days || JSON.parse(JSON.stringify(DEFAULT_DAYS)),
+          subjects:s.subjects || JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+          finals:s.finals || JSON.parse(JSON.stringify(DEFAULT_FINALS)),
+          homework:s.homework || JSON.parse(JSON.stringify(DEFAULT_HW)),
+          lessonGrades:s.lessonGrades || {},
+          lessonHw:s.lessonHw || {},
+          lessonHwDone:s.lessonHwDone || {},
+          activeDay:0, gradesView:'subject', currentTab:'schedule', weekOffset:0
+        };
+      }
+      // старая версия: обновляем расписание, сбрасываем по-датовые данные
       return {
-        student:{name:s.student?.name || 'САПАРХАН АЙСУЛТАН',cls:s.student?.cls || '8 Е'},
-        settings:{theme:s.settings?.theme || 'dark'},
-        days:s.days || JSON.parse(JSON.stringify(DEFAULT_DAYS)),
+        version: SCHEMA_VERSION,
+        student:s.student || {name:'САПАРХАН АЙСУЛТАН',cls:'8 Е'},
+        settings:s.settings || {theme:'dark'},
+        days:JSON.parse(JSON.stringify(DEFAULT_DAYS)),
         subjects:s.subjects || JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
         finals:s.finals || JSON.parse(JSON.stringify(DEFAULT_FINALS)),
         homework:s.homework || JSON.parse(JSON.stringify(DEFAULT_HW)),
-        lessonGrades:s.lessonGrades || {},
+        lessonGrades:{},
+        lessonHw:{},
+        lessonHwDone:{},
         activeDay:0, gradesView:'subject', currentTab:'schedule', weekOffset:0
       };
     }
   }catch(e){}
   return {
+    version: SCHEMA_VERSION,
     student:{name:'САПАРХАН АЙСУЛТАН',cls:'8 Е'},
     settings:{theme:'dark'},
     days:JSON.parse(JSON.stringify(DEFAULT_DAYS)),
@@ -683,6 +732,8 @@ function loadState(){
     finals:JSON.parse(JSON.stringify(DEFAULT_FINALS)),
     homework:JSON.parse(JSON.stringify(DEFAULT_HW)),
     lessonGrades:{},
+    lessonHw:{},
+    lessonHwDone:{},
     activeDay:0, gradesView:'subject', currentTab:'schedule', weekOffset:0
   };
 }
@@ -690,28 +741,8 @@ function saveState(){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({...state, activeDay:0})); }catch(e){}
 }
 
-// Переносим старые оценки уроков (из шаблона) в текущую неделю и удаляем из шаблона
-function migrateLessonGrades(){
-  if(!state.lessonGrades) state.lessonGrades = {};
-  const wk = mondayOf(new Date());
-  let changed = false;
-  (state.days||[]).forEach((day,di)=>{
-    (day.lessons||[]).forEach((l,li)=>{
-      if(l.g){
-        const d = addDays(wk, di);
-        const k = dateKey(d)+'#'+li;
-        if(!state.lessonGrades[k]) state.lessonGrades[k] = l.g;
-        delete l.g;
-        changed = true;
-      }
-    });
-  });
-  if(changed) saveState();
-}
-
 state.weekOffset = currentWeekOffset();
 state.activeDay = 0;
-migrateLessonGrades();
 
 function gradeClass(v){
   if(!v) return 'g10';
@@ -818,9 +849,18 @@ function renderSchedule(){
       lessons = '<div class="no-sch">Нет расписания на этот день</div>';
     } else {
       lessons = day.lessons.map((l,lIdx)=>{
-        const gradeVal = state.lessonGrades[dKey+'#'+lIdx] || '';
-        const grade = gradeVal ? `<div class="l-grade ${gradeClass(gradeVal)}" data-editable>${gradeVal}</div>` : '';
-        const gradeEdit = `<input class="edit-input lesson-grade" value="${gradeVal}" placeholder="—" onchange="editLessonGrade(${dIdx},${lIdx},this.value)">`;
+        if(l.win){
+          return `<div class="lesson-window">
+            <div class="lw-time" data-editable>${l.t}</div>
+            <input class="edit-input" value="${l.t}" onchange="editLesson(${dIdx},${lIdx},'t',this.value)">
+            <div class="lw-text">Окно 60 минут</div>
+          </div>`;
+        }
+        const gVal = state.lessonGrades[dKey+'#'+lIdx] || '';
+        const hwVal = state.lessonHw[dKey+'#'+lIdx] || '';
+        const hwText = hwVal || 'Домашнего задания нет';
+        const grade = gVal ? `<div class="l-grade ${gradeClass(gVal)}" data-editable>${gVal}</div>` : '';
+        const gradeEdit = `<input class="edit-input lesson-grade" value="${gVal}" placeholder="—" onchange="editLessonGrade(${dIdx},${lIdx},this.value)">`;
         return `
           <div class="lesson" onclick="openLesson(${dIdx},${lIdx},event)">
             <div class="lesson-info">
@@ -830,15 +870,15 @@ function renderSchedule(){
               <input class="edit-input" value="${l.n}" onchange="editLesson(${dIdx},${lIdx},'n',this.value)">
               <div class="l-task" data-editable>
                 <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-                <span>${l.h}</span>
+                <span>${hwText}</span>
               </div>
-              <input class="edit-input" value="${l.h}" onchange="editLesson(${dIdx},${lIdx},'h',this.value)">
+              <input class="edit-input" value="${hwVal}" placeholder="Домашнего задания нет" onchange="editLessonHw(${dIdx},${lIdx},this.value)">
             </div>
             ${grade}
             ${gradeEdit}
             <svg class="l-arrow" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
           </div>
-          ${lIdx < day.lessons.length-1 ? '<div class="break">Перемена 5 минут</div>' : ''}
+          ${lIdx < day.lessons.length-1 && !day.lessons[lIdx+1].win ? '<div class="break">Перемена 5 минут</div>' : ''}
         `;
       }).join('');
     }
@@ -960,13 +1000,17 @@ function openLesson(di, li, e){
   const d = state.days[di], l = d.lessons[li];
   _curLesson = {d:di, l:li};
   const date = dateFor(di, state.weekOffset);
-  const g = state.lessonGrades[dateKey(date)+'#'+li] || '';
+  const key = dateKey(date)+'#'+li;
+  const g = state.lessonGrades[key] || '';
+  const hwVal = state.lessonHw[key] || '';
+  const hwText = hwVal || 'Домашнего задания нет';
   document.getElementById('lmDate').textContent = `Урок. ${SHORT_DAY[di]}, ${date.getDate()} ${MONTHS_GEN[date.getMonth()]}`;
   document.getElementById('lmTitle').textContent = (l.n||'').split('. ')[1] || l.n;
-  document.getElementById('lmDesc').textContent = l.desc || l.h;
+  document.getElementById('lmDesc').textContent = l.desc || hwText;
   document.getElementById('lmTeacher').textContent = l.teacher || '—';
   document.getElementById('lmTeacherInput').value = l.teacher || '';
-  document.getElementById('lmHw').textContent = l.h;
+  document.getElementById('lmHw').textContent = hwText;
+  document.getElementById('lmHwInput').value = hwVal;
   document.getElementById('lmGrades').innerHTML = g ? `
     <div class="grade-row">
       <div class="g-box ${gradeClass(g)}">${g}</div>
@@ -976,7 +1020,7 @@ function openLesson(di, li, e){
       </div>
     </div>
   ` : '<div class="empty">Оценок за урок нет</div>';
-  document.getElementById('lmHwCheckWrap').classList.toggle('done', !!l.hwDone);
+  document.getElementById('lmHwCheckWrap').classList.toggle('done', !!state.lessonHwDone[key]);
   setLessonTab('urok');
   openModal('lessonModal');
 }
@@ -988,15 +1032,26 @@ function setLessonTab(t){
 function toggleLessonHw(){
   vib();
   const {d,l} = _curLesson;
-  state.days[d].lessons[l].hwDone = !state.days[d].lessons[l].hwDone;
+  const date = dateFor(d, state.weekOffset);
+  const key = dateKey(date)+'#'+l;
+  state.lessonHwDone[key] = !state.lessonHwDone[key];
   saveState();
-  document.getElementById('lmHwCheckWrap').classList.toggle('done', state.days[d].lessons[l].hwDone);
-  if(state.days[d].lessons[l].hwDone) toast('ДЗ отмечено ✓');
+  document.getElementById('lmHwCheckWrap').classList.toggle('done', !!state.lessonHwDone[key]);
+  if(state.lessonHwDone[key]) toast('ДЗ отмечено ✓');
 }
 function editLessonTeacher(v){
   const {d,l} = _curLesson;
   state.days[d].lessons[l].teacher = v;
   saveState();
+}
+function editLessonHwInModal(v){
+  const {d,l} = _curLesson;
+  const date = dateFor(d, state.weekOffset);
+  const key = dateKey(date)+'#'+l;
+  if(v && v.trim()) state.lessonHw[key] = v.trim();
+  else delete state.lessonHw[key];
+  saveState();
+  document.getElementById('lmHw').textContent = (v && v.trim()) ? v.trim() : 'Домашнего задания нет';
 }
 
 let _curSubject = 0;
@@ -1065,9 +1120,16 @@ function saveClass(v){ state.student.cls = v; saveState(); document.getElementBy
 function editLesson(di, li, field, v){ state.days[di].lessons[li][field] = v; saveState(); }
 function editLessonGrade(di, li, v){
   const date = dateFor(di, state.weekOffset);
-  const k = dateKey(date)+'#'+li;
-  if(v && v.trim()) state.lessonGrades[k] = v.trim();
-  else delete state.lessonGrades[k];
+  const key = dateKey(date)+'#'+li;
+  if(v && v.trim()) state.lessonGrades[key] = v.trim();
+  else delete state.lessonGrades[key];
+  saveState();
+}
+function editLessonHw(di, li, v){
+  const date = dateFor(di, state.weekOffset);
+  const key = dateKey(date)+'#'+li;
+  if(v && v.trim()) state.lessonHw[key] = v.trim();
+  else delete state.lessonHw[key];
   saveState();
 }
 function editSubject(i, field, v){ state.subjects[i][field] = v; saveState(); }
@@ -1082,7 +1144,7 @@ function addItem(){
   vib();
   const tab = state.currentTab;
   if(tab==='schedule'){
-    state.days[state.activeDay].lessons.push({t:'00:00 — 00:45', n:'Новый урок', h:'Нет задания'});
+    state.days[state.activeDay].lessons.push({t:'00:00 — 00:45', n:'Новый урок'});
     renderSchedule();
   } else if(tab==='grades'){
     if(state.gradesView==='subject'){
@@ -1102,7 +1164,10 @@ function removeItem(){
     const arr = state.days[state.activeDay].lessons;
     if(arr.length>0){
       const date = dateFor(state.activeDay, state.weekOffset);
-      delete state.lessonGrades[dateKey(date)+'#'+(arr.length-1)];
+      const idx = arr.length-1;
+      delete state.lessonGrades[dateKey(date)+'#'+idx];
+      delete state.lessonHw[dateKey(date)+'#'+idx];
+      delete state.lessonHwDone[dateKey(date)+'#'+idx];
       arr.pop();
       renderSchedule();
     }
