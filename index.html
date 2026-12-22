@@ -95,16 +95,6 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
 .l-task{font-size:13px;color:var(--text3);display:flex;align-items:flex-start;gap:6px;margin-top:4px;line-height:1.4}
 .l-task svg{width:16px;height:16px;fill:var(--green2);flex-shrink:0;margin-top:2px}
 
-/* окно 60 минут */
-.lesson-window{
-  padding:14px 16px;text-align:center;
-  color:var(--text2);background:var(--card3);
-  border-radius:14px;margin-bottom:8px;
-  border:1px dashed var(--border);
-}
-.lw-time{font-size:13px;color:var(--text2);margin-bottom:4px}
-.lw-text{font-size:13px;font-weight:600}
-
 .l-grade{
   width:36px;height:36px;border-radius:10px;
   display:flex;align-items:center;justify-content:center;
@@ -455,7 +445,7 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--card) inset;-webkit-
   </div>
   
   <div style="text-align:center;color:var(--text2);font-size:12px;padding:24px 16px">
-    Bilim Class · v2.7
+    Bilim Class · v2.8
   </div>
 </section>
 
@@ -593,9 +583,8 @@ function daySubLabel(date){
 }
 
 const STORAGE_KEY = 'bilim_v2';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
-// ===== НОВОЕ РАСПИСАНИЕ (без ДЗ — ДЗ теперь по датам) =====
 const DEFAULT_DAYS = [
   {id:'d0', sub:'', lessons:[
     {t:'08:00 — 08:30', n:'0. Классный час'},
@@ -621,9 +610,8 @@ const DEFAULT_DAYS = [
     {t:'08:50 — 09:35', n:'2. Алгебра'},
     {t:'09:40 — 10:25', n:'3. Всемирная история'},
     {t:'10:30 — 11:15', n:'4. Русская литература'},
-    {t:'11:15 — 12:15', win:true},
-    {t:'12:15 — 13:00', n:'5. Физика'},
-    {t:'13:05 — 13:50', n:'6. Биология'}
+    {t:'11:20 — 12:05', n:'5. Физика'},
+    {t:'12:10 — 12:55', n:'6. Биология'}
   ]},
   {id:'d3', sub:'', lessons:[
     {t:'08:00 — 08:45', n:'1. Геометрия (ПВ)'},
@@ -707,7 +695,6 @@ function loadState(){
           activeDay:0, gradesView:'subject', currentTab:'schedule', weekOffset:0
         };
       }
-      // старая версия: обновляем расписание, сбрасываем по-датовые данные
       return {
         version: SCHEMA_VERSION,
         student:s.student || {name:'САПАРХАН АЙСУЛТАН',cls:'8 Е'},
@@ -849,13 +836,6 @@ function renderSchedule(){
       lessons = '<div class="no-sch">Нет расписания на этот день</div>';
     } else {
       lessons = day.lessons.map((l,lIdx)=>{
-        if(l.win){
-          return `<div class="lesson-window">
-            <div class="lw-time" data-editable>${l.t}</div>
-            <input class="edit-input" value="${l.t}" onchange="editLesson(${dIdx},${lIdx},'t',this.value)">
-            <div class="lw-text">Окно 60 минут</div>
-          </div>`;
-        }
         const gVal = state.lessonGrades[dKey+'#'+lIdx] || '';
         const hwVal = state.lessonHw[dKey+'#'+lIdx] || '';
         const hwText = hwVal || 'Домашнего задания нет';
@@ -878,7 +858,7 @@ function renderSchedule(){
             ${gradeEdit}
             <svg class="l-arrow" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
           </div>
-          ${lIdx < day.lessons.length-1 && !day.lessons[lIdx+1].win ? '<div class="break">Перемена 5 минут</div>' : ''}
+          ${lIdx < day.lessons.length-1 ? '<div class="break">Перемена 5 минут</div>' : ''}
         `;
       }).join('');
     }
